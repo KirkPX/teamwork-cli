@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.3
+
+- **`teamwork tasks bulk-delete --delete-list` fails when the tasklist could not be deleted.** It
+  reported success if every task went, even when the tasklist stayed.
+- **`teamwork api --dry-run` shows the write it would send**, and sends nothing.
+- The CLI's own pacing no longer uses up a request's time limit.
+- A service that asks for a wait of more than a minute no longer makes the command sit silent. It stops
+  and says the service is limiting requests.
+- A download whose name has a broken `%` code no longer stops with an error.
+
 ## 0.4.2
 
 - **`teamwork login --json` prints only JSON on stdout.** The browser sign-in's status

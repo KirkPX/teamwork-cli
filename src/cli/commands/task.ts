@@ -232,14 +232,15 @@ export async function taskBulkDelete(opts: Opts): Promise<void> {
 
   const deleted = results.filter((x) => x.status === "deleted").length;
   const failed = results.filter((x) => x.status === "failed").length;
+  const ok = failed === 0 && tasklistDeleted !== false;
   const summary = `Complete: ${deleted} deleted, ${failed} failed`;
   r.result(
-    { ok: failed === 0, dryRun: false, changed: deleted > 0, summary,
+    { ok, dryRun: false, changed: deleted > 0 || tasklistDeleted === true, summary,
       counts: { total: taskIds.length, succeeded: deleted, failed }, results,
       ...(tasklistDeleted !== undefined ? { tasklistDeleted } : {}) },
     summary
   );
-  if (failed > 0) process.exitCode = 1;
+  if (!ok) process.exitCode = 1;
 }
 
 export async function taskCreate(opts: {

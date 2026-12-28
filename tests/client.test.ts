@@ -274,6 +274,14 @@ describe("TeamworkClient", () => {
     expect(delays[0]).toBe(2000);
   });
 
+  it("a Retry-After of an hour stops with the refusal, and does not wait", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () => new Response("{}", { status: 429, headers: { "content-type": "application/json", "retry-after": "3600" } })
+    );
+    await expect(retryClient().request("/rate-limited.json")).rejects.toThrow(ApiError);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
   it("downloads file content from the latest file version", async () => {
     const client = makeClient();
     const fetchSpy = vi

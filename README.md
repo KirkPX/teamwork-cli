@@ -3,8 +3,8 @@
 [![CI](https://github.com/KirkPX/teamwork-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/KirkPX/teamwork-cli/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A command line for [Teamwork.com](https://www.teamwork.com) on macOS, Windows and
-Linux. Output is readable at a terminal and JSON in a pipe. Read-only mode blocks every
+Manage [Teamwork.com](https://www.teamwork.com) projects, tasks, notebooks and time from the
+terminal. Output is readable at a terminal and JSON in a pipe. Read-only mode blocks every
 write, bulk and destructive writes can be previewed first, and your key stays in the
 OS keychain.
 
@@ -14,7 +14,9 @@ teamwork tasks bulk-update --tasklist-id 67890 --priority high --dry-run
 teamwork projects list | jq '.[0].name'
 ```
 
-This is an independent project. It is not affiliated with or endorsed by Teamwork.
+Unofficial: this project is not affiliated with Teamwork.com.
+Automated tests run on macOS, Windows and Linux, but nobody has tried it on a real Windows
+computer yet.
 
 ## Install
 
@@ -287,6 +289,7 @@ teamwork api /projects/api/v3/tags.json --all
 teamwork api /tasks/123/comments.json --method POST \
   --data '{"comment":{"body":"Done","notify":""}}'
 teamwork api /tasks/123/complete.json --method PUT
+teamwork api /comments/456.json --method DELETE --dry-run   # show the request, send nothing
 teamwork api /comments/456.json --method DELETE --yes
 ```
 

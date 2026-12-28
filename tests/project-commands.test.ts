@@ -247,3 +247,15 @@ describe("api request body input", () => {
     await expect(readRequestBody({ data: "{}", dataFile: "x" })).rejects.toThrow("not both");
   });
 });
+
+describe("teamwork api --dry-run", () => {
+  it("shows the write and sends nothing, with no --yes", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    await apiCommand("comments/456.json", { method: "DELETE", param: ["notify=no"], dryRun: true, json: true } as never);
+    expect(JSON.parse(String(log.mock.calls[0]![0]))).toMatchObject({ dryRun: true, changed: false, summary: "Would send DELETE /comments/456.json?notify=no" });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+    log.mockRestore();
+  });
+});

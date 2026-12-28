@@ -112,8 +112,8 @@ export class TeamworkClient {
         return { status: response.status, data: data as T | null };
       }
 
-      if (isRetryable(response.status, method) && attempt < this.maxRetries) {
-        const delayMs = retryDelayMs(response, attempt, this.retryBaseDelayMs);
+      const delayMs = retryDelayMs(response, attempt, this.retryBaseDelayMs);
+      if (isRetryable(response.status, method) && attempt < this.maxRetries && delayMs <= MAX_RETRY_WAIT_MS) {
         this.onRetry?.({
           attempt,
           maxRetries: this.maxRetries,
@@ -167,8 +167,8 @@ export class TeamworkClient {
       }
 
       const data = body;
-      if (isRetryable(response.status, method) && attempt < this.maxRetries) {
-        const delayMs = retryDelayMs(response, attempt, this.retryBaseDelayMs);
+      const delayMs = retryDelayMs(response, attempt, this.retryBaseDelayMs);
+      if (isRetryable(response.status, method) && attempt < this.maxRetries && delayMs <= MAX_RETRY_WAIT_MS) {
         this.onRetry?.({
           attempt,
           maxRetries: this.maxRetries,
@@ -200,10 +200,11 @@ export class TeamworkClient {
     init: RequestInit,
     readBody: (response: Response) => Promise<B>
   ): Promise<{ response: Response; body: B }> {
+    // Wait for our own pacing first, so it does not use up the request's time limit.
+    await this.rateLimitWait();
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
-
-    await this.rateLimitWait();
 
     try {
       const response = await fetch(url, {
@@ -757,8 +758,14 @@ export function isRetryable(status: number, method: RequestMethod): boolean {
 }
 
 /**
- * Retry-After wins outright and uncapped — the server is telling us when it
- * will be ready. Otherwise back off exponentially with jitter.
+ * The longest wait before a retry. A service can ask for an hour. Sleeping that long
+ * looks like a hang, so the command stops and reports the refusal instead.
+ */
+const MAX_RETRY_WAIT_MS = 60_000;
+
+/**
+ * Retry-After wins outright: the server is telling us when it will be ready. The
+ * caller refuses a wait over MAX_RETRY_WAIT_MS. Otherwise back off exponentially with jitter.
  *
  * Jitter is multiplicative so a base of 0 stays exactly 0, which keeps tests
  * fast and deterministic about "no delay".
@@ -785,7 +792,13 @@ function filenameFromHeaders(headers: Headers): string | undefined {
   const disposition = headers.get("content-disposition");
   if (!disposition) return undefined;
   const utf8 = disposition.match(/filename\*=UTF-8''([^;]+)/i);
-  if (utf8?.[1]) return decodeURIComponent(utf8[1].replace(/"/g, ""));
+  if (utf8?.[1]) {
+    try {
+      return decodeURIComponent(utf8[1].replace(/"/g, ""));
+    } catch {
+      // A name with a broken % code: use the plain one, if the server sent it.
+    }
+  }
   const ascii = disposition.match(/filename="?([^";]+)"?/i);
   return ascii?.[1];
 }

@@ -14,6 +14,7 @@ type ApiOpts = {
   param?: string[];
   all?: boolean;
   yes?: boolean;
+  dryRun?: boolean;
 };
 
 const METHODS: RequestMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
@@ -50,6 +51,13 @@ export async function apiCommand(path: string, opts: ApiOpts): Promise<void> {
   if (method !== "GET") {
     assertWritable(opts);
     if (opts.all) throw new UsageError("--all only works with GET.");
+  }
+  if (opts.dryRun) {
+    if (method === "GET") throw new UsageError("--dry-run is for writes. A GET changes nothing.");
+    const query = new URLSearchParams(params).toString();
+    const target = `${method} ${path}${query ? `?${query}` : ""}`;
+    r.result({ ok: true, dryRun: true, changed: false, summary: `Would send ${target}`, method, path, params, body }, `[DRY RUN] Would send ${target}`);
+    return;
   }
   if (method === "DELETE") {
     const confirm = await confirmDestructive(`DELETE ${path}?`, { yes: opts.yes, json: opts.json });
