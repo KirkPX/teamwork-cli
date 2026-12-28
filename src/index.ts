@@ -1,6 +1,9 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { Command } from "commander";
 import { parseCount, parseDate, parseId, parsePercent } from "./cli/parse.js";
+
+const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
 
 // Exit cleanly when the reader closes the pipe early (`teamwork tasks list | head`).
 // Without this, the next write to that stream throws EPIPE, and the CLI dies with
@@ -34,7 +37,7 @@ program.configureOutput({
 program
   .name("teamwork")
   .description("Cross-platform Teamwork.com CLI")
-  .version("0.4.2")
+  .version(version)
   .option("--json", "emit machine-readable JSON")
   .option("--read-only", "refuse any command that would change remote data")
   .option("--verbose", "emit diagnostic details");
@@ -455,6 +458,7 @@ program
   .option("--param <key=value...>", "Query parameters")
   .option("--all", "Follow pages and return every item (GET only)")
   .option("--yes", "Skip the DELETE confirmation")
+  .option("--dry-run", "Show the request a write would send, and send nothing")
   .action(async (path, opts) => {
     const { apiCommand } = await import("./cli/commands/api.js");
     await apiCommand(path, { ...program.opts(), ...opts });

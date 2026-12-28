@@ -57,4 +57,12 @@ describe("tasks bulk-delete --delete-list", () => {
     expect(JSON.parse(output).tasklistDeleted).toBe(false);
     process.exitCode = 0;
   });
+
+  it("fails when the tasks went but the tasklist did not", async () => {
+    deleteTaskList.mockRejectedValueOnce(new Error("refused"));
+    await taskBulkDelete({ tasklistId: 5, deleteList: true, json: true });
+    expect(JSON.parse(output)).toMatchObject({ ok: false, changed: true, tasklistDeleted: false });
+    expect(process.exitCode).toBe(1);
+    process.exitCode = 0;
+  });
 });
