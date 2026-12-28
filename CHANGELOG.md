@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+- Update the library that keeps your sign-in in the system keychain.
+
 ## 0.5.0
 
 - Install and update with one line, with no Git and no build. See the README.
