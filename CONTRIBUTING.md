@@ -7,7 +7,8 @@ npm run typecheck
 npm run dev -- --help
 ```
 
-CI runs these on macOS, Windows and Linux. A change merges only when all of them pass.
+CI runs these on Windows and Linux for every change, and on macOS every week. A maintainer runs
+them on a Mac before merging. A change merges only when all of them pass.
 
 ## Rules for commands
 
@@ -71,6 +72,6 @@ create the flag.
 
 ## Before a release
 
-- CI passes on macOS, Windows and Linux.
+- CI passes on Windows and Linux, and the same steps pass on a Mac.
 - A person has run the [real Windows test](docs/windows-test.md) and added a row.
 - The README covers install, sign-in, the first command, troubleshooting and uninstall.
