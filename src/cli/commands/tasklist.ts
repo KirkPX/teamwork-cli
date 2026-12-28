@@ -109,11 +109,16 @@ export async function tasklistUpdate(
 }
 
 export async function tasklistDelete(
-  opts: Opts & { tasklistId: number; yes?: boolean }
+  opts: Opts & { tasklistId: number; yes?: boolean; dryRun?: boolean }
 ): Promise<void> {
   assertWritable(opts);
   const r = reporter(opts);
   const client = createClient(opts);
+
+  if (opts.dryRun) {
+    printDryRun(dryRunSummary(true, `Would delete tasklist ${opts.tasklistId} and all tasks in it`), true, r, { tasklistId: opts.tasklistId });
+    return;
+  }
 
   const confirm = await confirmDestructive(
     `Delete tasklist ${opts.tasklistId} and all tasks in it?`,

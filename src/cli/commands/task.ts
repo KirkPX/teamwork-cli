@@ -4,6 +4,7 @@ import { resolveIdList, resolveProjectInput } from "../resolve.js";
 import { reporter } from "../output.js";
 import {
   abortOutcome,
+  changedFields,
   assertWritable,
   confirmDestructive,
   dryRunSummary,
@@ -245,6 +246,7 @@ export async function taskBulkDelete(opts: Opts): Promise<void> {
 
 export async function taskCreate(opts: {
   json?: boolean;
+  dryRun?: boolean;
   tasklistId: number;
   name: string;
   description?: string;
@@ -263,7 +265,7 @@ export async function taskCreate(opts: {
     ? resolveIdList(opts.assignees, "assignee ID")
     : undefined;
 
-  const result = await client.createTask(opts.tasklistId, {
+  const task = {
     name: opts.name,
     description: opts.description,
     assigneeUserIds,
@@ -272,7 +274,13 @@ export async function taskCreate(opts: {
     priority: opts.priority,
     estimateMinutes: opts.estimateMinutes,
     notify: opts.notify,
-  });
+  };
+  if (opts.dryRun) {
+    printDryRun(dryRunSummary(true, `Would create task "${opts.name}" in tasklist ${opts.tasklistId}`), true, r, { tasklistId: opts.tasklistId, task });
+    return;
+  }
+
+  const result = await client.createTask(opts.tasklistId, task);
 
   // The v3 response nests the record under `task`, so prettyPrint's id+name
   // formatting never matches and it dumps the raw payload instead. Report the
@@ -291,6 +299,7 @@ export async function taskCreate(opts: {
 
 export async function taskUpdate(opts: {
   json?: boolean;
+  dryRun?: boolean;
   taskId: number;
   name?: string;
   description?: string;
@@ -308,7 +317,7 @@ export async function taskUpdate(opts: {
     ? resolveIdList(opts.assignees, "assignee ID")
     : undefined;
 
-  const result = await client.updateTask(opts.taskId, {
+  const updates = {
     name: opts.name,
     description: opts.description,
     assigneeUserIds,
@@ -316,19 +325,31 @@ export async function taskUpdate(opts: {
     dueDate: opts.dueDate,
     priority: opts.priority,
     estimateMinutes: opts.estimateMinutes,
-  });
+  };
+  if (opts.dryRun) {
+    printDryRun(dryRunSummary(true, `Would update task ${opts.taskId}: ${changedFields(updates)}`), true, r, { taskId: opts.taskId, updates });
+    return;
+  }
+
+  const result = await client.updateTask(opts.taskId, updates);
 
   r.result(result, pc.green(`Updated task ${opts.taskId}`));
 }
 
 export async function taskDelete(opts: {
   json?: boolean;
+  dryRun?: boolean;
   taskId: number;
   yes?: boolean;
 }): Promise<void> {
   assertWritable(opts);
   const r = reporter(opts);
   const client = createClient(opts);
+
+  if (opts.dryRun) {
+    printDryRun(dryRunSummary(true, `Would delete task ${opts.taskId}`), true, r, { taskId: opts.taskId });
+    return;
+  }
 
   const confirm = await confirmDestructive(
     `Delete task ${opts.taskId}?`,

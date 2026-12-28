@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Install and update with one line, with no Git and no build. See the README.
+- Error messages hide sign-in tokens and keys, as well as a password inside an address.
+- `tasks create`, `tasks update`, `tasks delete`, `tasklists delete`, `notebooks create`, `notebooks update`,
+  `notebooks delete` and `projects add-member` have `--dry-run`, which shows the change and sends nothing.
+
 ## 0.4.3
 
 - **`teamwork tasks bulk-delete --delete-list` fails when the tasklist could not be deleted.** It

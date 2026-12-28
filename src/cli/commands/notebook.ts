@@ -2,7 +2,14 @@ import { readOptionFile } from "../read-file.js";
 import { UsageError } from "../../errors.js";
 import { createClient } from "../client-helpers.js";
 import { reporter } from "../output.js";
-import { abortOutcome, assertWritable, confirmDestructive } from "../guardrails.js";
+import {
+  abortOutcome,
+  assertWritable,
+  changedFields,
+  confirmDestructive,
+  dryRunSummary,
+  printDryRun,
+} from "../guardrails.js";
 import pc from "picocolors";
 
 export async function notebookList(opts: {
@@ -21,6 +28,7 @@ export async function notebookList(opts: {
 
 export async function notebookCreate(opts: {
   json?: boolean;
+  dryRun?: boolean;
   projectId: number;
   name: string;
   content?: string;
@@ -38,6 +46,11 @@ export async function notebookCreate(opts: {
     throw new UsageError("Either --content or --file is required.");
   }
 
+  if (opts.dryRun) {
+    printDryRun(dryRunSummary(true, `Would create notebook "${opts.name}" in project ${opts.projectId}`), true, r, { projectId: opts.projectId, notebook: { name: opts.name, content, description: opts.description } });
+    return;
+  }
+
   const result = await client.createNotebook(opts.projectId, {
     name: opts.name,
     content,
@@ -49,6 +62,7 @@ export async function notebookCreate(opts: {
 
 export async function notebookUpdate(opts: {
   json?: boolean;
+  dryRun?: boolean;
   notebookId: number;
   name?: string;
   content?: string;
@@ -68,11 +82,13 @@ export async function notebookUpdate(opts: {
     );
   }
 
-  await client.updateNotebook(opts.notebookId, {
-    name: opts.name,
-    content,
-    description: opts.description,
-  });
+  const updates = { name: opts.name, content, description: opts.description };
+  if (opts.dryRun) {
+    printDryRun(dryRunSummary(true, `Would update notebook ${opts.notebookId}: ${changedFields(updates)}`), true, r, { notebookId: opts.notebookId, updates });
+    return;
+  }
+
+  await client.updateNotebook(opts.notebookId, updates);
 
   r.result(
     {
@@ -88,12 +104,18 @@ export async function notebookUpdate(opts: {
 
 export async function notebookDelete(opts: {
   json?: boolean;
+  dryRun?: boolean;
   notebookId: number;
   yes?: boolean;
 }): Promise<void> {
   assertWritable(opts);
   const r = reporter(opts);
   const client = createClient(opts);
+
+  if (opts.dryRun) {
+    printDryRun(dryRunSummary(true, `Would delete notebook ${opts.notebookId}`), true, r, { notebookId: opts.notebookId });
+    return;
+  }
 
   const confirm = await confirmDestructive(
     `Delete notebook ${opts.notebookId}?`,
