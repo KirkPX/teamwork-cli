@@ -150,17 +150,14 @@ export function redact(value: string, show = 4): string {
 }
 
 export function safeErrorMessage(raw: string): string {
-  return redactUrlCredentials(raw);
+  return raw
+    .replace(/(?<=:\/{2})[^@\s/]+@/g, "****@")
+    .replace(/\b(Bearer)\s+[A-Za-z0-9._~+/=-]{6,}/gi, "$1 ****")
+    .replace(/\b(Basic)\s+[A-Za-z0-9+/=]{8,}/gi, "$1 ****")
+    .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)?/g, "****")
+    .replace(/\b(api_?key|key|password|secret|token|access_token|refresh_token|id_token)=[^&\s"']+/gi, "$1=****");
 }
 
-function redactUrlCredentials(msg: string): string {
-  return msg.replace(
-    // Stops at a space or slash, so it hides only the user:password part of one
-    // address, not the text up to some later "@".
-    /(?<=:\/{2})[^@\s/]+@/g,
-    "****@"
-  );
-}
 
 /** Why a file could not be read or written, in plain words instead of a system code. */
 export function fileErrorReason(err: unknown): string {

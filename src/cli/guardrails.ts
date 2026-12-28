@@ -172,3 +172,9 @@ export function requireApiKey(
     throw new ConfigError("Not signed in.", "Run `teamwork login`.");
   }
 }
+
+/** The names of the fields an update would change, for a dry-run summary. */
+export function changedFields(updates: Record<string, unknown>): string {
+  const names = Object.keys(updates).filter((key) => updates[key] !== undefined);
+  return names.length ? names.join(", ") : "nothing";
+}

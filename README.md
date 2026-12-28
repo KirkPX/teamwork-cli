@@ -20,62 +20,18 @@ computer yet.
 
 ## Install
 
-You need **Node.js 22.18, 24.11 or newer** and Git.
+You need **Node.js 22.18, 24.11 or newer**.
 
 ```bash
-cd ~
-git clone https://github.com/KirkPX/teamwork-cli.git
-cd teamwork-cli
-npm run setup
+npm install -g https://github.com/KirkPX/teamwork-cli/releases/latest/download/teamwork-cli.tgz
 teamwork login
 ```
 
-`cd ~` puts the tool in your home folder. A PowerShell window can open in a system folder, where
-the clone would fail or be hard to find. To update later:
+To update, run the same install line again. `teamwork doctor` checks the install and prints the fix
+for anything wrong.
 
-```bash
-cd ~/teamwork-cli
-git pull
-npm run setup
-```
-
-`npm run setup` installs, builds, links, and then tells you where you stand:
-
-```
-Installed. Next: teamwork login
-```
-
-If the `teamwork` command is not reachable yet, it says so and prints the fix.
-
-### Windows
-
-Install Node and Git first if you do not have them:
-
-```powershell
-winget install OpenJS.NodeJS.LTS Git.Git
-```
-
-Then use the commands above in a **new** PowerShell window, because the installers
-change PATH and an open window keeps the old one. You need no compiler or build
-tools: the keychain dependency ships prebuilt binaries.
-
-`setup` ends by checking that the `teamwork` command actually resolves, and
-tells you in the terminal either way. It runs through Node directly rather than
-through the installed command, so it still reports when the command itself is
-not reachable yet:
-
-```
-OK   Node.js: v24.11.1
-OK   Platform: win32/x64
-WARN teamwork on PATH: not found — the `teamwork` command will not be recognised yet
-
-Almost there — the `teamwork` command is not reachable yet.
-Do this, then run teamwork login:
-  `npm link` writes its shims to %APPDATA%\npm.
-  Open a NEW terminal — an existing one keeps the old PATH.
-```
-
-When it is reachable, the last line reads `Installed. Next: teamwork login`.
+On Windows, install Node with `winget install OpenJS.NodeJS.LTS`, then use a **new** PowerShell
+window, because an open window keeps the old PATH. You need no compiler.
 
 **If PowerShell refuses to run it** with "running scripts is disabled on this
 system", that is the execution policy blocking npm's `.ps1` shim, not this CLI.
@@ -93,6 +49,19 @@ teamwork.cmd login
 
 Your API key is stored in **Windows Credential Manager**. `teamwork login` opens
 your default browser the same way it does elsewhere.
+
+### Install from source
+
+To read or change the code, clone it. This also needs Git (`winget install Git.Git` on Windows).
+
+```bash
+cd ~
+git clone https://github.com/KirkPX/teamwork-cli.git
+cd teamwork-cli
+npm run setup
+```
+
+To update it, run `git pull` and `npm run setup` in that folder.
 
 ## Sign in
 
@@ -485,7 +454,7 @@ teamwork logout                 # remove saved credentials; run this first
 npm uninstall -g teamwork-cli   # remove the command
 ```
 
-Then delete the `teamwork-cli` folder you cloned. The settings file stays until you
+If you installed from source, delete the `~/teamwork-cli` folder too. The settings file stays until you
 delete it. `teamwork config path` shows where it is, before you uninstall.
 
 ## Documentation

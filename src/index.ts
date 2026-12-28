@@ -165,6 +165,7 @@ taskCmd
   .option("--priority <level>", "Priority: low, medium, high")
   .option("--estimate-minutes <n>", "Time estimate in minutes", parseCount)
   .option("--no-notify", "Suppress assignee notifications")
+  .option("--dry-run", "Show what would be created")
   .action(async (opts) => {
     const { taskCreate } = await import("./cli/commands/task.js");
     await taskCreate({ ...program.opts(), ...opts });
@@ -181,6 +182,7 @@ taskCmd
   .option("--due-date <date>", "Due date (YYYY-MM-DD or YYYYMMDD)", parseDate)
   .option("--priority <level>", "Priority: low, medium, high")
   .option("--estimate-minutes <n>", "Time estimate in minutes", parseCount)
+  .option("--dry-run", "Show what would be updated")
   .action(async (opts) => {
     const { taskUpdate } = await import("./cli/commands/task.js");
     await taskUpdate({ ...program.opts(), ...opts });
@@ -191,6 +193,7 @@ taskCmd
   .description("Delete a task (destructive)")
   .requiredOption("--task-id <id>", "Task ID", parseId)
   .option("--yes", "Skip confirmation")
+  .option("--dry-run", "Show what would be deleted")
   .action(async (opts) => {
     const { taskDelete } = await import("./cli/commands/task.js");
     await taskDelete({ ...program.opts(), ...opts });
@@ -247,6 +250,7 @@ nbCmd
   .option("--content <html>", "HTML content")
   .option("--file <path>", "Read content from file")
   .option("--description <desc>", "Notebook description")
+  .option("--dry-run", "Show what would be created")
   .action(async (opts) => {
     const { notebookCreate } = await import("./cli/commands/notebook.js");
     await notebookCreate({ ...program.opts(), ...opts });
@@ -260,6 +264,7 @@ nbCmd
   .option("--content <html>", "New content")
   .option("--file <path>", "Read content from file")
   .option("--description <desc>", "New description")
+  .option("--dry-run", "Show what would be updated")
   .action(async (opts) => {
     const { notebookUpdate } = await import("./cli/commands/notebook.js");
     await notebookUpdate({ ...program.opts(), ...opts });
@@ -270,6 +275,7 @@ nbCmd
   .description("Delete a notebook (destructive)")
   .requiredOption("--notebook-id <id>", "Notebook ID", parseId)
   .option("--yes", "Skip confirmation")
+  .option("--dry-run", "Show what would be deleted")
   .action(async (opts) => {
     const { notebookDelete } = await import("./cli/commands/notebook.js");
     await notebookDelete({ ...program.opts(), ...opts });
@@ -340,6 +346,7 @@ projCmd
   .requiredOption("--project <input>", "Project ID or URL")
   .option("--user-ids <ids...>", "User IDs to add")
   .option("--me", "Add yourself (the signed-in user)")
+  .option("--dry-run", "Show what would be added")
   .action(async (opts) => {
     const { projectAddMember } = await import("./cli/commands/project.js");
     await projectAddMember({ ...program.opts(), ...opts });
@@ -507,6 +514,7 @@ tasklistCmd
   .description("Delete a tasklist (destructive)")
   .requiredOption("--tasklist-id <id>", "Tasklist ID", parseId)
   .option("--yes", "Skip confirmation")
+  .option("--dry-run", "Show what would be deleted")
   .action(async (opts) => {
     const { tasklistDelete } = await import("./cli/commands/tasklist.js");
     await tasklistDelete({ ...program.opts(), ...opts });

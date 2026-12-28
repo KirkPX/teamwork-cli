@@ -146,7 +146,7 @@ export async function projectSetCategory(
 }
 
 export async function projectAddMember(
-  opts: Opts & { project: string; userIds?: string[]; me?: boolean }
+  opts: Opts & { project: string; userIds?: string[]; me?: boolean; dryRun?: boolean }
 ): Promise<void> {
   assertWritable(opts);
   const r = reporter(opts);
@@ -168,6 +168,11 @@ export async function projectAddMember(
       throw new UsageError("Could not work out your user ID from the signed-in key.");
     }
     if (!ids.includes(meId)) ids.push(meId);
+  }
+
+  if (opts.dryRun) {
+    printDryRun(dryRunSummary(true, `Would add ${ids.length} user(s) to project ${id}`), true, r, { projectId: id, userIds: ids });
+    return;
   }
 
   r.note(`Adding users ${ids} to project ${id}...`);
